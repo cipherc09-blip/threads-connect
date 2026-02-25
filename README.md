@@ -1,288 +1,155 @@
-# 🧵 Threads API Pro - Unofficial Threads API
+<div align="center">
 
-[![RapidAPI](https://img.shields.io/badge/RapidAPI-Available-blue?style=for-the-badge&logo=rapidapi)](https://rapidapi.com/cipherc09/api/threads-api-pro)
-[![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-2.0-orange?style=for-the-badge)](https://rapidapi.com/cipherc09/api/threads-api-pro)
+<img src="https://thredly.dev/logo/logo.svg" alt="thredly" width="90" />
 
-> **The most comprehensive unofficial Threads API available on RapidAPI** 🚀
+# threads-connect
 
-Access Threads data programmatically with our fast, reliable, and easy-to-use REST API. Perfect for developers building social media tools, analytics platforms, content management systems, and research applications.
+**Unlock Threads Data at Scale**
 
-## 🌟 Why Choose Threads API Pro?
+[![npm](https://img.shields.io/npm/v/threads-api-client?style=flat-square&logo=npm)](https://www.npmjs.com/package/threads-api-client)
+[![License: MIT](https://img.shields.io/badge/License-MIT-B9FF66?style=flat-square)](LICENSE)
+[![GitHub stars](https://img.shields.io/github/stars/cipherc09-blip/threads-connect?style=flat-square&logo=github)](https://github.com/cipherc09-blip/threads-connect/stargazers)
+[![Status](https://img.shields.io/badge/status-active-B9FF66?style=flat-square)](https://thredly.dev)
 
-- **⚡ Lightning Fast**: Optimized for speed with minimal cold-start latency
-- **🔒 Secure & Reliable**: Built on Cloudflare Workers with enterprise-grade security
-- **📊 Comprehensive**: Complete coverage of Threads functionality
-- **🛡️ Production Ready**: Built-in error handling, retries, and rate limiting
-- **📖 Well Documented**: Clear API documentation with examples
-- **💰 Affordable**: Flexible pricing plans starting free
+GraphQL proxy API for Threads & Instagram data — auto session management, TypeScript SDK, global Cloudflare Workers deployment.
 
-## 🚀 Quick Start
+**[thredly.dev](https://thredly.dev) · [Documentation](https://thredly.dev/docs) · [Examples](examples/)**
 
-### 1. Get Your API Key
-Visit [RapidAPI Threads API Pro](https://rapidapi.com/cipherc09/api/threads-api-pro) and subscribe to get your API key.
+</div>
 
-### 2. Make Your First Request
+---
+
+## Features
+
+- **Auto Session Management** — Zero-maintenance cookie rotation & token refresh
+- **15+ Endpoints** — Users, posts, search, reposts, replies, followers, media, and more
+- **TypeScript SDK** — Type-safe client with full IntelliSense support
+- **Sub-500ms Latency** — Cloudflare Workers edge deployment, P95 globally
+- **Paginated Responses** — Cursor-based pagination on all list endpoints
+- **Research-Ready** — Designed for academic researchers and data analysts
+
+---
+
+## Quick Start
+
+### TypeScript SDK (Recommended)
+
 ```bash
-curl -X GET 'https://threads-api-pro.p.rapidapi.com/user/info?username=zuck' \
-  -H 'X-RapidAPI-Key: YOUR_RAPIDAPI_KEY' \
-  -H 'X-RapidAPI-Host: threads-api-pro.p.rapidapi.com'
+npm install threads-api-client
 ```
 
-### 3. Get User Information
-```json
-{
-  "ok": true,
-  "status": 200,
-  "data": {
-    "user": {
-      "pk": "63055343223",
-      "username": "zuck",
-      "biography": "Mostly superintelligence and MMA takes",
-      "follower_count": 5091179,
-      "is_verified": true,
-      "profile_pic_url": "https://...",
-      "text_post_app_is_private": false
-    }
-  }
-}
+```typescript
+import { ThredlyClient } from 'threads-api-client';
+
+const client = new ThredlyClient({
+  apiKey: 'your-api-key',        // get yours at thredly.dev
+  baseUrl: 'https://thredly.dev/api',
+});
+
+// Resolve username → userId
+const { userId } = await client.users.getInfo('zuck');
+
+// Get profile
+const profile = await client.users.getProfile(userId);
+
+// Fetch posts (paginated)
+const { posts, nextCursor } = await client.users.getPosts(userId);
+
+// Search
+const results = await client.search.top('AI research');
 ```
 
-## 📋 API Endpoints
+### REST API (cURL)
 
-### 👤 User Endpoints
-| Endpoint | Description | Parameters |
-|----------|-------------|------------|
-| `GET /user/info` | Get user profile by username | `username` |
-| `GET /user/{userId}` | Get user profile by ID | `userId` |
-| `GET /user/{userId}/posts` | Get user's posts | `userId`, `cursor` (optional) |
-| `GET /user/{userId}/reposts` | Get user's reposts | `userId`, `cursor` (optional) |
-| `GET /user/{userId}/replies` | Get user's replies | `userId`, `cursor` (optional) |
-| `GET /user/{userId}/followers` | Get user's followers | `userId`, `cursor` (optional) |
-| `GET /user/{userId}/following` | Get user's following | `userId`, `cursor` (optional) |
-| `GET /user/{userId}/media` | Get user's media posts | `userId`, `cursor` (optional) |
+```bash
+export API_KEY="your-api-key"
+export BASE="https://thredly.dev/api"
 
-### 🧵 Post Endpoints
-| Endpoint | Description | Parameters |
-|----------|-------------|------------|
-| `GET /post/id-by-url` | Get post ID from URL | `url` |
-| `GET /post/{postId}` | Get post details | `postId` |
-| `GET /post/{postId}/related` | Get related posts | `postId` |
-| `GET /post/{postId}/comments` | Get post comments | `postId`, `cursor`, `sort_order` |
+# Get user info
+curl -H "x-api-key: $API_KEY" "$BASE/user/info?username=zuck"
 
-### 🔍 Search Endpoints
-| Endpoint | Description | Parameters |
-|----------|-------------|------------|
-| `GET /search/top` | Search top results | `q`, `cursor` (optional) |
-| `GET /search/recent` | Search recent results | `q`, `cursor` (optional) |
-| `GET /search/profiles` | Search user profiles | `q`, `cursor` (optional) |
+# Get user posts
+curl -H "x-api-key: $API_KEY" "$BASE/user/12345/posts"
 
-## 💻 Code Examples
-
-### JavaScript/Node.js
-```javascript
-const axios = require('axios');
-
-const options = {
-  method: 'GET',
-  url: 'https://threads-api-pro.p.rapidapi.com/user/info',
-  params: { username: 'zuck' },
-  headers: {
-    'X-RapidAPI-Key': 'YOUR_RAPIDAPI_KEY',
-    'X-RapidAPI-Host': 'threads-api-pro.p.rapidapi.com'
-  }
-};
-
-try {
-  const response = await axios.request(options);
-  console.log(response.data);
-} catch (error) {
-  console.error(error);
-}
+# Search Threads
+curl -H "x-api-key: $API_KEY" "$BASE/search/top?q=threads"
 ```
-
-### Python
-```python
-import requests
-
-url = "https://threads-api-pro.p.rapidapi.com/user/info"
-querystring = {"username": "zuck"}
-
-headers = {
-    "X-RapidAPI-Key": "YOUR_RAPIDAPI_KEY",
-    "X-RapidAPI-Host": "threads-api-pro.p.rapidapi.com"
-}
-
-response = requests.get(url, headers=headers, params=querystring)
-print(response.json())
-```
-
-### PHP
-```php
-<?php
-$curl = curl_init();
-
-curl_setopt_array($curl, [
-    CURLOPT_URL => "https://threads-api-pro.p.rapidapi.com/user/info?username=zuck",
-    CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_HTTPHEADER => [
-        "X-RapidAPI-Key: YOUR_RAPIDAPI_KEY",
-        "X-RapidAPI-Host: threads-api-pro.p.rapidapi.com"
-    ],
-]);
-
-$response = curl_exec($curl);
-curl_close($curl);
-
-echo $response;
-?>
-```
-
-## 💰 Pricing Plans
-
-| Plan | Price | Monthly Requests | Rate Limit | Best For |
-|------|-------|------------------|------------|----------|
-| **Basic** | **FREE** | 10 requests | 1000/hour | Testing & Development |
-| **Pro** | $24.99/mo | 30,000 requests | 3/second | Small Applications |
-| **Ultra** | $49.99/mo | 100,000 requests | 6/second | Medium Applications |
-| **Mega** | $149.99/mo | 500,000 requests | 12/second | Enterprise Applications |
-
-*Overage charges apply for Pro+ plans. Check [RapidAPI](https://rapidapi.com/cipherc09/api/threads-api-pro) for current pricing.*
-
-## 🛠️ Use Cases
-
-### 📊 Social Media Analytics
-- Track user engagement and growth
-- Monitor trending topics and hashtags
-- Analyze content performance
-- Generate social media reports
-
-### 🤖 Content Management
-- Automate content discovery
-- Build social media dashboards
-- Create content recommendation systems
-- Monitor brand mentions
-
-### 🔬 Research & Academic
-- Social media research projects
-- Sentiment analysis studies
-- Network analysis
-- Content trend analysis
-
-### 🏢 Business Intelligence
-- Competitor analysis
-- Market research
-- Influencer identification
-- Social listening
-
-## 🔧 Features
-
-### ✅ Comprehensive Data Access
-- Complete user profiles with follower counts, verification status, and bio
-- Full post content including text, media, and engagement metrics
-- Real-time search across posts and profiles
-- Comment threads and reply chains
-- Related post recommendations
-
-### ✅ Developer-Friendly
-- RESTful API design
-- JSON responses
-- Comprehensive error handling
-- Rate limiting headers
-- CORS support for web applications
-
-### ✅ Production Ready
-- 99.9% uptime SLA
-- Global CDN distribution
-- Automatic retries and failover
-- Request/response logging
-- Performance monitoring
-
-## 📚 Documentation
-
-- **API Reference**: [View on RapidAPI](https://rapidapi.com/cipherc09/api/threads-api-pro)
-- **Interactive Playground**: Test endpoints directly in your browser
-- **OpenAPI Specification**: Available for code generation
-- **Postman Collection**: Import and test all endpoints
-
-## 🚨 Rate Limits & Best Practices
-
-### Rate Limiting
-- Respect your plan's rate limits
-- Use the `X-RateLimit-*` headers to monitor usage
-- Implement exponential backoff for retries
-
-### Best Practices
-```javascript
-// Always check the response status
-if (response.data.ok) {
-  // Process successful response
-  const userData = response.data.data;
-} else {
-  // Handle API errors
-  console.error('API Error:', response.data.error);
-}
-
-// Use pagination for large datasets
-let cursor = null;
-do {
-  const response = await fetchUserPosts(userId, cursor);
-  cursor = response.data.next_cursor;
-  // Process posts...
-} while (cursor);
-```
-
-## 🔒 Security & Privacy
-
-- **No Authentication Required**: Uses RapidAPI's secure authentication system
-- **Request Isolation**: Each request is processed independently
-- **No Data Storage**: We don't store or cache your API requests
-- **HTTPS Only**: All communications are encrypted
-- **Rate Limited**: Prevents abuse and ensures fair usage
-
-## 🆕 What's New in v2.0
-
-- **🚀 Improved Performance**: 50% faster response times
-- **🛡️ Enhanced Reliability**: Better error handling and retry logic
-- **📊 New Endpoints**: Added media, followers, and following endpoints
-- **🔍 Better Search**: Improved search accuracy and filtering
-- **📈 Analytics**: Enhanced response metadata and performance metrics
-
-## 🤝 Support & Community
-
-### Getting Help
-- **Documentation**: [RapidAPI Docs](https://rapidapi.com/cipherc09/api/threads-api-pro)
-- **Issues**: Report bugs and request features
-- **Community**: Join our developer community discussions
-
-### Status & Updates
-- **API Status**: Monitor uptime and performance
-- **Changelog**: Stay updated with latest changes
-- **Announcements**: Get notified of important updates
-
-## 📄 Legal & Compliance
-
-- **Terms of Service**: Review usage terms and conditions
-- **Privacy Policy**: Understand data handling practices
-- **Rate Limits**: Respect API usage guidelines
-- **Fair Use**: Use the API responsibly and ethically
 
 ---
 
-## 🚀 Get Started Today!
+## API Endpoints
 
-Ready to integrate Threads data into your application? 
+### User Endpoints
 
-[![Get API Key](https://img.shields.io/badge/Get%20API%20Key-RapidAPI-blue?style=for-the-badge&logo=rapidapi)](https://rapidapi.com/cipherc09/api/threads-api-pro)
+| Endpoint | Description | Parameters |
+|----------|-------------|------------|
+| `GET /api/user/info` | Resolve username to userId + basic info | `username` |
+| `GET /api/user/:userId` | Full user profile | `userId` |
+| `GET /api/user/:userId/posts` | User's posts | `userId`, `cursor?` |
+| `GET /api/user/:userId/reposts` | User's reposts | `userId`, `cursor?` |
+| `GET /api/user/:userId/replies` | User's replies | `userId`, `cursor?` |
+| `GET /api/user/:userId/followers` | User's followers | `userId`, `cursor?` |
+| `GET /api/user/:userId/following` | Accounts user follows | `userId`, `cursor?` |
+| `GET /api/user/:userId/media` | Media posts only | `userId`, `cursor?` |
 
-### Quick Links
-- 🔗 [API Documentation](https://rapidapi.com/cipherc09/api/threads-api-pro)
-- 🎮 [Interactive Playground](https://rapidapi.com/cipherc09/api/threads-api-pro/playground)
-- 📊 [Pricing Plans](https://rapidapi.com/cipherc09/api/threads-api-pro/pricing)
-- 💬 [Developer Support](https://rapidapi.com/cipherc09/api/threads-api-pro/discussions)
+### Post Endpoints
+
+| Endpoint | Description | Parameters |
+|----------|-------------|------------|
+| `GET /api/post/id-by-url` | Resolve post URL to postId | `url` |
+| `GET /api/post/:postId` | Full post details | `postId` |
+| `GET /api/post/:postId/related` | Related posts | `postId` |
+| `GET /api/post/:postId/comments` | Post comments | `postId`, `cursor?` |
+| `GET /api/post/:postId/activity` | Engagement activity | `postId` |
+| `GET /api/post/:postId/impressions` | Impression metrics | `postId` |
+
+### Search Endpoints
+
+| Endpoint | Description | Parameters |
+|----------|-------------|------------|
+| `GET /api/search/top` | Top results for query | `q`, `cursor?` |
+| `GET /api/search/recent` | Most recent results | `q`, `cursor?` |
+| `GET /api/search/profiles` | User profile search | `q`, `cursor?` |
 
 ---
 
-**Built with ❤️ for developers who need reliable Threads data access**
+## Examples
 
-*This is an unofficial API and is not affiliated with Meta or Threads. Use responsibly and in accordance with Threads' terms of service.*
+See the [`examples/`](examples/) directory:
+
+- [`examples/typescript/basic-user.ts`](examples/typescript/basic-user.ts) — Fetch a user profile
+- [`examples/typescript/bulk-posts.ts`](examples/typescript/bulk-posts.ts) — Paginated post collection
+- [`examples/typescript/search.ts`](examples/typescript/search.ts) — Search top/recent/profiles
+- [`examples/curl/quickstart.sh`](examples/curl/quickstart.sh) — cURL quickstart
+
+---
+
+## Resources
+
+| Resource | Link |
+|----------|------|
+| Full documentation | [thredly.dev/docs](https://thredly.dev/docs) |
+| TypeScript SDK | [threads-api-client on npm](https://www.npmjs.com/package/threads-api-client) |
+| SDK source | [thredly-examples](https://github.com/cipherc09-blip/thredly-examples) |
+| API reference | [docs/api-reference.md](docs/api-reference.md) |
+| Get API key | [thredly.dev](https://thredly.dev) |
+
+---
+
+## Contributing
+
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
+
+---
+
+## License
+
+MIT — see [LICENSE](LICENSE)
+
+---
+
+<div align="center">
+
+**[thredly.dev](https://thredly.dev) · Built on Cloudflare Workers · Not affiliated with Meta**
+
+</div>
